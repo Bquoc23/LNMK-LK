@@ -1,0 +1,75 @@
+
+# Shadowrocket: 2026-05-12 19:31:52
+[General]
+update-url = https://raw.githubusercontent.com/Gaucuto/ver2promax/refs/heads/main/10in1
+
+[Rule]
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+
+[URL Rewrite]
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).+&oad _ reject-200
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads _ reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) _ reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext _ reject-200
+(^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302
+
+[Header Rewrite]
+http-request ^https?://api.revenuecat.com/.+/(receipts$|subscribers/?(.*?)*$) header-del x-revenuecat-etag
+http-request ^https?://api.revenuecat.com/.+/(receipts$|subscribers/?(.*?)*$) header-del X-RevenueCat-ETag
+http-request ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize$ header-del if-none-match
+
+[Map Local]
+^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&oad data-type=text data="" status-code=200
+
+[Script]
+#Sub-Store
+Sub-Store Core = type=http-request,pattern=^https?:\/\/sub\.store\/((download)|api\/(preview|sync|(utils\/node-info))),script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js,requires-body=true,timeout=120
+Sub-Store Simple = type=http-request,pattern=^https?:\/\/sub\.store,script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js,requires-body=true
+Sub-Store Sync = type=cron,cronexp=0 0 * * *,wake-system=1,timeout=120,script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/cron-sync-artifacts.min.js
+
+#YouTube Premium
+youtube.request = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|reel\/reel_watch_sequence|get_watch),requires-body=1,max-size=-1,binary-body-mode=1,engine=jsc,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/youtube.response.js
+youtube.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch),requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/youtube.response.js,argument="{"lyricLang":"vi","captionLang":"vi","blockUpload":true,"blockImmersive":true,"debug":false}"
+
+# ===== Spotify iOS15 (app2smile) =====
+#!name=Spotify(iOS15)
+#!desc=部分解锁premium,建议重新登录,音质不能设置为超高
+# 1. 搜索界面 歌单/歌曲可以随意切换完全播放
+# 2. 音乐库已点赞歌曲随意切换完全播放
+spotify-json = type=http-request,pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(artistview\/v1\/artist|album-entity-view\/v2\/album)\/,requires-body=0,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js
+spotify-proto = type=http-response,pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)$,requires-body=1,binary-body-mode=1,max-size=0,script-path=https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-proto.js,script-update-interval=0
+
+#SoundCloud
+SoundCloudGo+ = type=http-response,pattern=https://api-mobile.soundcloud.com/configuration/ios,requires-body=1,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/SoundCloudGoPlus.js
+
+#AlightMotion
+AlightMotion = type=http-response,pattern=^https:\/\/us-central1-alight-creative\.cloudfunctions\.net\/getAccountStatusAndLicenses,requires-body=true,max-size=131072,timeout=10,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/AlightMotion.js
+
+#PicsArt
+PicsArt = type=http-request,pattern=^https:\/\/api\.picsart\.com\/gw-v2\/shop\/subscription\/apple\/purchases,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/PicsArt.js,requires-body=true,timeout=60
+
+#Wink
+Wink = type=http-response,pattern=^https?:\/\/api-sub\.meitu\.com\/v2\/user\/vip_info_by_group\.json,requires-body=1,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/WinkVipCrack.js
+
+#Truecaller
+Truecaller = type=http-response,pattern=^https://premium-(.+)\.truecaller\.com/v\d/(subscriptions|products\/apple),requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/TrueCaller.js
+
+#Kinemaster
+Kinemaster = type=http-response,pattern=^https:\/\/api-account\.kinemasters\.com\/v\d\/user\/subscribe$,requires-body=1,max-size=0,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/Kinemaster.js
+
+#CamScanner
+Camscanner = type=http-response,pattern=https:\/\/(api|api-cs.*)\.intsig\.net\/purchase\/cs\/query_prop,requires-body=1,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/camScanner.js
+
+#BeautyPlus
+BeautyPlus = type=http-response,pattern=https:\/\/(api\.mr\.pixocial\.com\/v1\/manual_unlock|newbeee-api\.beautyplus\.com\/api\/v1\/asset\/balance),requires-body=true,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/BeautyPlus.js
+
+#Locket
+revenuecat = type=http-response,pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$),requires-body=true,max-size=-1,timeout=60,script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/Locket_DuyVinh09.js
+deleteHeader = type=http-request,pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/duyvinh09/Module_IOS/refs/heads/main/js/deleteHeader.js,timeout=60
+
+[MITM]
+ca-passphrase = cIPFdgpP
+ca-p12 = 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
+enable = true
+hostname = %APPEND%,*.googlevideo.com,youtubei.googleapis.com,www.youtube.com,s.youtube.com,-redirector*.googlevideo.com,premium*.truecaller.com,sub.store,api.revenuecat.com,api-mobile.soundcloud.com,api.picsart.com,us-central1-alight-creative.cloudfunctions.net,api-sub.meitu.com,api-account.kinemasters.com,ap*.intsig.net,api.mr.pixocial.com,newbeee-api.beautyplus.com,spclient.wg.spotify.com,*spclient.spotify.com
